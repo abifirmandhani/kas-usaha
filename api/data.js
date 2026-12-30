@@ -1,6 +1,6 @@
 import { json, siap, q, sudahMasuk } from './_lib.js';
 
-const PATH = /^(usaha|buku|utang|menu|pesanan|jam)\/[\w.-]{1,80}$/;
+const PATH = /^(usaha|buku|utang|menu|pesanan|jam|rutin)\/[\w.-]{1,80}$/;
 const objek = x => x && typeof x === 'object' && !Array.isArray(x);
 const jaga = f => async req => {
   const e = siap(); if (e) return json({ error: e }, 503);
