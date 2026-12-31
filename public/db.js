@@ -11,8 +11,8 @@ const api = async (url, opt) => {
 };
 const kirim = b => api('/api/data', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
 let tulis = 0, versi = 0, akhir = '';
-const muat = async () => {
-  const v = versi, { docs } = await api('/api/data');
+const muat = async signal => {
+  const v = versi, { docs } = await api('/api/data', { signal });
   if (v !== versi || tulis) return; // ada simpanan baru selama memuat
   const s = JSON.stringify(docs); if (s === akhir) return; akhir = s;
   D.clear(); for (const d of docs) D.set(d.path, d.data); kabari();
@@ -26,9 +26,15 @@ const db = {
   collection: n => ({ onSnapshot: f => { L.push([n, f]); setTimeout(() => f(snap(n))); } })
 };
 let beres; const siap = new Promise(r => beres = r);
+let ulang;
 const mulai = async () => {
-  try { await muat(); el('masuk').hidden = true; beres(db); }
-  catch (e) { if (e.status !== 401) { masuk(); el('m-e').textContent = e.message; } }
+  clearTimeout(ulang); el('note').hidden = false; el('note').textContent = 'Memuat data…';
+  try { await muat(AbortSignal.timeout(15000)); el('masuk').hidden = true; beres(db); }
+  catch (e) {
+    if (e.status === 401) return; // layar masuk sudah dibuka oleh api()
+    // Offline atau server bermasalah: tetap di splash dan coba lagi sendiri
+    el('masuk').hidden = true; el('note').textContent = (e.status ? e.message : 'Tidak ada koneksi internet.') + ' Mencoba lagi…'; ulang = setTimeout(mulai, 4000);
+  }
 };
 const masuk = () => { el('masuk').hidden = false; };
 el('masuk').addEventListener('submit', async e => {

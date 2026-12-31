@@ -24,7 +24,9 @@ header{display:flex;align-items:center;gap:4px;padding-top:calc(12px + env(safe-
 header h1{flex:1}#balik{background:none;padding:0;width:36px;margin-left:-10px}
 #ganti{display:flex;align-items:center;gap:0;max-width:52%;min-height:44px;border-radius:22px;padding:6px 10px 6px 14px;font-size:15px}#ganti span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ganti .ic{width:20px;height:20px;margin-left:4px;color:var(--mut)}
 main{padding-bottom:calc(110px + var(--bawah))}
-#note{color:var(--mut);padding:12px 0}
+#splash{position:fixed;inset:0;z-index:15;background:#0b5750;color:#fff;display:grid;place-items:center;text-align:center;padding:32px;transition:opacity .25s,visibility .25s}#splash.usai{opacity:0;visibility:hidden}
+#splash strong{font-size:28px;letter-spacing:-.02em;margin-top:22px}#note{margin-top:6px;opacity:.8;max-width:30ch;min-height:3em}
+.btg{display:flex;align-items:flex-end;justify-content:center;gap:9px;height:76px}.btg i{width:21px;border-radius:5px;background:#fff;height:33px;transform-origin:bottom;animation:tumbuh 1.1s ease-in-out infinite alternate}.btg i:nth-child(2){height:54px;animation-delay:.18s}.btg i:nth-child(3){height:76px;animation-delay:.36s}@keyframes tumbuh{from{transform:scaleY(.45)}}
 
 .key{background:var(--key);color:#fff;border-radius:22px;padding:20px}.key>b{display:block;font-size:clamp(32px,9.5vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;margin:2px 0}
 .key .g2{margin-top:16px;font-size:14px}strong{display:block;font-size:17px;font-weight:800;overflow-wrap:anywhere}

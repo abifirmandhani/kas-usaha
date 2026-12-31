@@ -163,6 +163,7 @@ jam(){$('j-body').innerHTML=(jam.length?card(jam.map(j=>`<button class="row" dat
 };
 const render=()=>{
  if(!SEMUA.every(k=>got[k]))return;
+ $('splash').classList.add('usai');
  if(S.u&&!B(S.u))S.u='';if(!V[S.v])S.v='ringkasan';
  const has=biz.length>0;$('mulai').hidden=has;$('nav').hidden=$('ganti').hidden=!has||S.v==='modal';
  for(const k in V)$('v-'+k).hidden=!has||k!==S.v;
@@ -362,8 +363,8 @@ document.addEventListener('input',e=>{const t=e.target;
 /* ---------- mulai ---------- */
 const start=async()=>{
  const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
- const timer=setTimeout(()=>note('Data belum bisa dijangkau. Cek koneksi internet, halaman ini akan terus mencoba.'),10000);
  try{db=await window.kas.use('db')}catch{}
+ const timer=setTimeout(()=>note('Data belum bisa dijangkau. Cek koneksi internet, halaman ini akan terus mencoba.'),10000);
  const fresh={},sub=(n,f)=>db.collection(n).onSnapshot(s=>{
   f(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache)fresh[n]=1;
   // Kosong dari cache belum tentu benar-benar kosong
