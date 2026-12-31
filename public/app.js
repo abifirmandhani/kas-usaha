@@ -63,9 +63,16 @@ const press=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed'
 // 0812… / 812… / +62812… menjadi 62812… untuk wa.me
 const nomorWa=h=>{let d=String(h||'').replace(/\D/g,'').replace(/^00/,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d.length>=10&&d.length<=15?d:''};
 const wa=o=>{const n=nomorWa(o.hp);return n?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(`Halo ${o.nama}, soal pesanan ${isi(o)||o.c||''} (${rp(o.n)})`)}">Chat WhatsApp</a>`:''};
-// Pelanggan = pemesan yang pernah tercatat, data terbaru yang dipakai
-const pelanggan=()=>{const m=new Map();for(const o of [...pesan].sort((a,b)=>(b.dibuat||0)-(a.dibuat||0))){const k=o.nama.trim().toLowerCase()+'|'+nomorWa(o.hp);if(!m.has(k))m.set(k,{nama:o.nama,hp:o.hp||'',alamat:o.alamat||''})}return[...m.values()].filter(c=>c.hp||c.alamat)};
-const saran=()=>{const q=$('f-nm').value.trim().toLowerCase(),l=q?pelanggan().filter(c=>c.nama.toLowerCase().includes(q)&&!(c.nama===$('f-nm').value&&c.hp===$('f-hp').value&&c.alamat===$('f-al').value)).slice(0,4):[];sheet.plg=l;$('f-plg').hidden=!l.length;$('f-plg').innerHTML=l.map((c,i)=>`<button type="button" class="row" data-a="plg" data-i="${i}"><span>${esc(c.nama)}<small>${esc([c.hp,c.alamat].filter(Boolean).join(' · '))}</small></span></button>`).join('')};
+// Pelanggan = pemesan yang pernah tercatat. Data terbaru dipakai, yang kosong dilengkapi dari pesanan lebih lama.
+const kunci=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const pelanggan=()=>{const m=new Map(),urutan=[...pesan].sort((a,b)=>(b.dibuat||0)-(a.dibuat||0));
+ for(const o of urutan.filter(o=>o.hp)){const k=kunci(o.nama)+'|'+(nomorWa(o.hp)||o.hp),c=m.get(k);if(!c)m.set(k,{nama:o.nama,hp:o.hp,alamat:o.alamat||'',w:o.dibuat||0});else c.alamat||=o.alamat||''}
+ for(const o of urutan.filter(o=>!o.hp)){const sama=[...m.values()].filter(c=>kunci(c.nama)===kunci(o.nama));if(sama.length){if(sama.length===1){sama[0].alamat||=o.alamat||'';sama[0].w=Math.max(sama[0].w,o.dibuat||0)}}else m.set(kunci(o.nama)+'|',{nama:o.nama,hp:'',alamat:o.alamat||'',w:o.dibuat||0})}
+ return[...m.values()].sort((a,b)=>b.w-a.w)};
+const saran=()=>{const q=kunci($('f-nm').value),l=pelanggan().filter(c=>(!q||kunci(c.nama).includes(q))&&!(kunci(c.nama)===q&&c.hp===$('f-hp').value&&c.alamat===$('f-al').value)).slice(0,5);sheet.plg=l;$('f-plg').hidden=!l.length;
+ $('f-plg').innerHTML=l.map((c,i)=>`<button type="button" class="row" data-a="plg" data-i="${i}"><span>${esc(c.nama)}${c.hp||c.alamat?`<small>${esc([c.hp,c.alamat].filter(Boolean).join(' · '))}</small>`:''}</span></button>`).join('')};
+// Nama yang diketik persis sama dengan satu pelanggan: lengkapi HP dan alamat yang masih kosong
+const isiPelanggan=()=>{const l=pelanggan().filter(c=>kunci(c.nama)===kunci($('f-nm').value));if(l.length!==1||$('f-hp').value||$('f-al').value)return;$('f-hp').value=l[0].hp;$('f-al').value=l[0].alamat;$('f-plg').hidden=true};
 const jamAntar=o=>o.dt?(o.dt.slice(0,10)===o.t?'':tgl(o.dt.slice(0,10),{day:'numeric',month:'short'})+', ')+pukul(o.dt.slice(11)):'';
 const kapan=o=>harian(o.t)+(o.jam?', '+pukul(o.jam):'');
 // Satu tombol per kartu: langkah berikutnya. Sisanya ada di rincian.
@@ -337,6 +344,8 @@ async 'hapus-trx'(){const x=all.find(x=>x.id===sheet.id);if(!x)return close();aw
 async undo(){const u=undo;undo=null;$('toast').hidden=true;if(u){await u.f();toast(u.pesan||'Transaksi dikembalikan.')}},csv,salin,keluar:()=>window.kas.keluar()};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;try{await A[b.dataset.a](b.dataset,b)}catch(x){toast(msg(x))}});
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('.ord[aria-checked]')){e.preventDefault();e.target.click()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='f-nm'&&sheet?.f==='order'&&!sheet.id)saran()});
+document.addEventListener('change',e=>{if(e.target.id==='f-nm'&&sheet?.f==='order'&&!sheet.id)isiPelanggan()});
 let busy=false;
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const bs=[...e.target.querySelectorAll('button')];$('f-e').textContent='';
  const lagi=!!e.submitter?.dataset.lagi;bs.forEach(b=>b.disabled=true);
