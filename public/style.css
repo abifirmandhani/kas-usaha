@@ -1,5 +1,6 @@
 /* Dirancang untuk HP: satu kolom, aksi utama di bawah. Layar lebar hanya menengahkan kolomnya. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#0d1013);--card:light-dark(#fff,#191e23);--ink:light-dark(#101418,#f2f4f5);--mut:light-dark(#646d75,#9aa5ae);--line:light-dark(#eceef0,#282f36);--soft:light-dark(#f1f3f4,#242b31);--in:light-dark(#0a7350,#4fd0a0);--out:light-dark(#c23a1f,#ff927a);--proses:light-dark(#2458c5,#8db4ff);--key:light-dark(#0b5750,#12605a);--tint:light-dark(#dfeeeb,#17302d);--bawah:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
